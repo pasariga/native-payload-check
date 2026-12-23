@@ -19,7 +19,8 @@ The demo uses synthetic headers, not loadable binaries. In a CI gate, freeze
 the manifest from the intended targets before the build; pass the artifacts to
 the checker before upload. A check can target one raw file or a path *inside*
 an archive. Unsupported installers need a build-stage contract over their payload;
-do not inspect the wrapper in its place.
+do not inspect the wrapper in its place. For npm-style prebuilds, see the
+[plan-derived final-package gate](docs/npm-prebuilds.md).
 
 ```sh
 python -m unittest -v test_asset_arch.py
