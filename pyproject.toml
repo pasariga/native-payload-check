@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "native-payload-check"
+version = "0.1.0"
+description = "Compare declared CPU architectures with selected native release files"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+native-payload-check = "asset_arch:main"
+
+[tool.setuptools]
+py-modules = ["asset_arch"]

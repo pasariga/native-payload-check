@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "asset": "node-pty/node-pty-1.2.0-beta.2.tgz",
+      "member": "package/prebuilds/linux-x64/pty.node",
+      "format": "elf",
+      "architectures": [
+        "x86_64"
+      ]
+    },
+    {
+      "asset": "node-pty/node-pty-1.2.0-beta.2.tgz",
+      "member": "package/prebuilds/linux-arm64/pty.node",
+      "format": "elf",
+      "architectures": [
+        "arm64"
+      ]
+    },
+    {
+      "asset": "node-pty/node-pty-1.2.0-beta.2.tgz",
+      "member": "package/prebuilds/darwin-x64/pty.node",
+      "format": "mach-o",
+      "architectures": [
+        "x86_64"
+      ]
+    },
+    {
+      "asset": "node-pty/node-pty-1.2.0-beta.2.tgz",
+      "member": "package/prebuilds/darwin-arm64/pty.node",
+      "format": "mach-o",
+      "architectures": [
+        "arm64"
+      ]
+    },
+    {
+      "asset": "node-pty/node-pty-1.2.0-beta.2.tgz",
+      "member": "package/prebuilds/win32-x64/pty.node",
+      "format": "pe",
+      "architectures": [
+        "x86_64"
+      ]
+    },
+    {
+      "asset": "node-pty/node-pty-1.2.0-beta.2.tgz",
+      "member": "package/prebuilds/win32-arm64/pty.node",
+      "format": "pe",
+      "architectures": [
+        "arm64"
+      ]
+    },
+    {
+      "asset": "rig/rig-linux-arm64-0.8.0.tar.gz",
+      "member": "bin/rig",
+      "format": "elf",
+      "architectures": [
+        "arm64"
+      ]
+    },
+    {
+      "asset": "rig/rig-linux-0.8.0.tar.gz",
+      "member": "bin/rig",
+      "format": "elf",
+      "architectures": [
+        "x86_64"
+      ]
+    },
+    {
+      "asset": "z3/z3-4.13.0-arm64-glibc-2.35.zip",
+      "member": "z3-4.13.0-arm64-glibc-2.35/bin/z3",
+      "format": "elf",
+      "architectures": [
+        "arm64"
+      ]
+    },
+    {
+      "asset": "z3/z3-4.13.0-arm64-glibc-2.35.zip",
+      "member": "z3-4.13.0-arm64-glibc-2.35/bin/libz3.so",
+      "format": "elf",
+      "architectures": [
+        "arm64"
+      ]
+    }
+  ]
+}

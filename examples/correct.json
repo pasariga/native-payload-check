@@ -1,0 +1,1 @@
+{"schema":1,"checks":[{"asset":"correct.zip","member":"bin/tool","format":"elf","architectures":["arm64"]}]}

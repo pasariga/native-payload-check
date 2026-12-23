@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "asset": "grafana/mcp-grafana_2.10.0.mcpb",
+      "member": "server/darwin/mcp-grafana",
+      "format": "mach-o",
+      "architectures": [
+        "arm64",
+        "x86_64"
+      ]
+    },
+    {
+      "asset": "grafana/mcp-grafana_2.10.0.mcpb",
+      "member": "server/linux-arm64/mcp-grafana",
+      "format": "elf",
+      "architectures": [
+        "arm64"
+      ]
+    },
+    {
+      "asset": "grafana/mcp-grafana_2.10.0.mcpb",
+      "member": "server/linux-x64/mcp-grafana",
+      "format": "elf",
+      "architectures": [
+        "x86_64"
+      ]
+    },
+    {
+      "asset": "grafana/mcp-grafana_2.10.0.mcpb",
+      "member": "server/win32-x64/mcp-grafana.exe",
+      "format": "pe",
+      "architectures": [
+        "x86_64"
+      ]
+    }
+  ]
+}
