@@ -46,6 +46,9 @@ An example check:
 {"schema":1,"checks":[{"asset":"tool-linux-arm64.tgz","member":"bin/tool","format":"elf","architectures":["arm64"]}]}
 ```
 
+For napi-rs projects that publish one npm package per target, see the
+[release-plan adapter and integration replay](docs/napi-rs.md).
+
 ## Real cases
 
 | Input | Intended machine | Observation |

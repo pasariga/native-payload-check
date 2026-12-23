@@ -22,3 +22,6 @@ jobs:
       - run: python -m unittest test_asset_arch.py
       - run: python examples/generate_demo.py demo-artifacts
       - run: native-payload-check examples/correct.json demo-artifacts
+
+      - if: runner.os == 'Linux'
+        run: node --test examples/test-napi-plan.cjs

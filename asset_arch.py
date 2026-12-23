@@ -61,6 +61,12 @@ def elf(file):
     kind, machine, version = struct.unpack_from(endian + "HHI", h, 16)
     if kind not in (2, 3) or version != 1:
         raise Incomplete("not a supported ELF executable/shared object")
+    # EM_PPC64 is shared by two byte orders, unlike the Rust target names.
+    if machine == 21 and ident[4] == 2:
+        return "ppc64le" if ident[5] == 1 else "ppc64"
+    # EM_S390 includes the 31-bit ABI; s390x is ELF64 big-endian only.
+    if machine == 22 and ident[4] == 2 and ident[5] == 2:
+        return "s390x"
     detected = ELF_MACHINE.get(machine)
     if detected is None or detected[1] != ident[4]:
         raise Incomplete(f"unsupported ELF machine {machine} for class {ident[4]}")
@@ -211,7 +217,7 @@ def manifest(path):
             or not arches
             or any(
                 not isinstance(a, str)
-                or a not in {"x86", "x86_64", "arm", "arm64", "riscv64"}
+                or a not in {"x86", "x86_64", "arm", "arm64", "riscv64", "ppc64", "ppc64le", "s390x"}
                 for a in arches
             )
             or len(set(arches)) != len(arches)
@@ -270,7 +276,7 @@ def comparison(checks, root):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--version", action="version", version="%(prog)s 0.1.0")
+    ap.add_argument("--version", action="version", version="%(prog)s 0.2.0")
     ap.add_argument("manifest", type=Path)
     ap.add_argument("root", type=Path)
     ns = ap.parse_args()

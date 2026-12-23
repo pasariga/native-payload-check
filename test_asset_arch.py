@@ -66,6 +66,20 @@ class StaticCase(unittest.TestCase):
         self.assertEqual(recognize(elf()), ("elf", {"x86_64"}))
         self.assertEqual(recognize(elf(183, ">")), ("elf", {"arm64"}))
 
+    def test_ppc64_preserves_endianness(self):
+        self.assertEqual(recognize(elf(21)), ("elf", {"ppc64le"}))
+        self.assertEqual(recognize(elf(21, ">")), ("elf", {"ppc64"}))
+
+    def test_s390x_only_64_bit_big_endian(self):
+        self.assertEqual(recognize(elf(22, ">")), ("elf", {"s390x"}))
+        with self.assertRaises(Incomplete):
+            recognize(elf(22, "<"))
+        for mach in (21, 22):
+            with self.subTest(mach=mach), self.assertRaises(Incomplete):
+                data = bytearray(elf(mach, ">"))
+                data[4] = 1
+                recognize(data)
+
     def test_pe_machine(self):
         self.assertEqual(recognize(pe()), ("pe", {"arm64"}))
 
