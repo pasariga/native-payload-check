@@ -35,7 +35,12 @@ python asset_arch.py grafana-manifest.json original
 
 Python 3.10+, standard library. The checker itself has no network access
 and executes no binaries. It reads the specified member in zip and tar/gzip
-archives without extracting it to a filesystem. Raw native files with no
+archives without extracting it to a filesystem.
+When a manifest selects several members of the same TAR, the checker groups
+header reads during one archive traversal where possible. It still scans the
+remaining index for duplicate names. Uncertain rows use the normal per-member
+check; neither a universal single-pass bound nor a fixed speedup is guaranteed.
+Raw native files with no
 member field are supported. Reports are ordered by asset/member. Status/exit:
 0 match, 1 measured mismatch, 2 missing/unsupported/incomplete
 (incomplete dominates if both are observed).

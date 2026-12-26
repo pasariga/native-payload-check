@@ -233,7 +233,64 @@ def manifest(path):
     return sorted(checks, key=lambda x: (x[0], x[1] or ""))
 
 
+INSPECTION_ERRORS = (
+    ValueError,
+    OSError,
+    RuntimeError,
+    LookupError,
+    EOFError,
+    zipfile.BadZipFile,
+    tarfile.TarError,
+    struct.error,
+    lzma.LZMAError,
+    zlib.error,
+)
+
+
+def _scan_tar(archive, names):
+    """Fast path for a stable TAR with multiple selected regular members.
+
+    Cache complete headers and definitive per-member errors. Uncertain rows fall back
+    to member(), which owns user-visible error semantics. Finish the index
+    scan even after all paths are seen, so later duplicates are not hidden.
+    """
+    observed = {}
+    counts = {}
+    try:
+        with tarfile.open(archive, "r:*") as tar:
+            for item in tar:
+                name = item.name.removeprefix("./")
+                if name not in names:
+                    continue
+                counts[name] = counts.get(name, 0) + 1
+                if counts[name] == 1 and not item.isfile():
+                    observed[name] = f"expected one regular member {name!r}, found 1"
+                elif counts[name] == 1:
+                    try:
+                        with tar.extractfile(item) as f:
+                            observed[name] = header(f, item.size)
+                    except Incomplete as exc:
+                        # Determinate header rejection (not an archive/index read error).
+                        observed[name] = str(exc)
+                    except INSPECTION_ERRORS:
+                        pass
+    except INSPECTION_ERRORS:
+        return {}
+    for name in names:
+        n = counts.get(name, 0)
+        if n != 1:
+            observed[name] = f"expected one regular member {name!r}, found {n}"
+    return observed
+
+
 def comparison(checks, root):
+    checks = list(checks)
+    grouped = {}
+    for asset, name, _, _ in checks:
+        if name is not None and asset.endswith((".tar.gz", ".tgz", ".tar")):
+            grouped.setdefault(asset, set()).add(name)
+    cached = {}
+
     results = []
     for asset, name, fmt, arches in checks:
         r = {
@@ -245,22 +302,19 @@ def comparison(checks, root):
             file = root / asset
             if not file.resolve().is_relative_to(root.resolve()) or not file.is_file():
                 raise Incomplete("asset missing or outside root")
-            with member(file, name) as (stream, size):
-                detected, machines = header(stream, size)
+            if asset not in cached and len(grouped.get(asset, ())) > 1:
+                cached[asset] = _scan_tar(file, grouped[asset])
+            existing = cached.get(asset, {}).get(name)
+            if isinstance(existing, str):
+                raise Incomplete(existing)
+            if existing is None:
+                with member(file, name) as (stream, size):
+                    detected, machines = header(stream, size)
+            else:
+                detected, machines = existing
             r["observed"] = {"format": detected, "architectures": sorted(machines)}
             r["status"] = "match" if r["observed"] == r["expected"] else "mismatch"
-        except (
-            ValueError,
-            OSError,
-            RuntimeError,
-            LookupError,
-            EOFError,
-            zipfile.BadZipFile,
-            tarfile.TarError,
-            struct.error,
-            lzma.LZMAError,
-            zlib.error,
-        ) as exc:
+        except INSPECTION_ERRORS as exc:
             r.update(status="incomplete", error=str(exc))
         results.append(r)
     states = {r["status"] for r in results}

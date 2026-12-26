@@ -172,6 +172,51 @@ class CLITest(unittest.TestCase):
                 tar.addfile(info, io.BytesIO(data))
         self.run_cli([check("dup.tgz", "elf", "x86_64", member="bin/one")], 2)
 
+    def test_grouped_tar_retains_late_duplicate_and_missing(self):
+        with tarfile.open(self.base / "many.tgz", "w:gz") as tar:
+            for name, payload in [("./first", elf()), ("second", elf(183)),
+                                  ("first", elf()), ("third", b"data")]:
+                info = tarfile.TarInfo(name)
+                info.size = len(payload)
+                tar.addfile(info, io.BytesIO(payload))
+        checks = [check("many.tgz", "elf", "arm64", member=name)
+                  for name in ("third", "first", "second", "absent")]
+        report = self.run_cli(checks, 2)
+        individual = [self.run_cli([row], code)["results"][0]
+                      for row, code in zip(checks, (2, 2, 0, 2))]
+        self.assertEqual(report["results"], sorted(individual, key=lambda r: r["member"]))
+
+    def test_valid_group_avoids_individual_member_reopen(self):
+        from unittest.mock import patch
+        import asset_arch
+        with tarfile.open(self.base / "pair.tgz", "w:gz") as tar:
+            for name, data in (("a", elf()), ("b", fat())):
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        rows = iter([("pair.tgz", "a", "elf", ["x86_64"]),
+                     ("pair.tgz", "b", "mach-o", ["arm64", "x86_64"])])
+        with patch.object(asset_arch, "member", side_effect=AssertionError("extra scan")):
+            report = asset_arch.comparison(rows, self.base)
+        self.assertEqual(report["status"], "match")
+        self.assertEqual(len(report["results"]), 2)
+
+    def test_grouped_complete_index_caches_absent_and_duplicate(self):
+        from unittest.mock import patch
+        import asset_arch
+        with tarfile.open(self.base / "pair.tgz", "w:gz") as tar:
+            for name in ("present", "./present"):
+                info = tarfile.TarInfo(name)
+                info.size = 64
+                tar.addfile(info, io.BytesIO(elf()))
+        rows = [("pair.tgz", key, "elf", ["x86_64"]) for key in ("absent", "present")]
+        with patch.object(asset_arch, "member", side_effect=AssertionError("extra scan")):
+            report = asset_arch.comparison(rows, self.base)
+        self.assertEqual(report["status"], "incomplete")
+        self.assertEqual([r["error"] for r in report["results"]],
+                         ["expected one regular member 'absent', found 0",
+                          "expected one regular member 'present', found 2"])
+
     def test_architecture_and_format_differ(self):
         r = self.run_cli([check("binary", "pe", "arm64")], 1)
         self.assertEqual(r["results"][0]["observed"]["format"], "elf")
