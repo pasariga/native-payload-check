@@ -2,3 +2,4 @@ include test_asset_arch.py
 recursive-include examples *.py *.json *.cjs
 include fetch_real.py compare_file.py benchmark_file.py *-manifest.json
 include docs/napi-rs.md
+include docs/npm-prebuilds.md
